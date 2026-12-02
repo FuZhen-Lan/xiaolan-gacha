@@ -157,6 +157,24 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .field input{font:inherit;color:var(--fg);background:var(--paper-2);border:3px solid var(--line);border-radius:12px;padding:7px 10px;min-width:0}
 .field input[type="text"]{flex:1 1 140px}
 .field input[type="number"]{width:78px}
+.machine,.machine[data-skin="pink"]{--m-body:#ff6f91;--m-collar:#e94e78;--m-knob:#ffd23f;--m-feet:#e94e78;--m-dial:#ffd23f;--m-bar:#2fa0ec;--m-flap:#6fd6aa}
+.machine[data-skin="lab"]{--m-body:#f7f1e3;--m-collar:#3d95ea;--m-knob:#ffc83d;--m-feet:#3d95ea;--m-dial:#ffc83d;--m-bar:#3d95ea;--m-flap:#6fd6aa}
+.machine[data-skin="tech"]{--m-body:#e8eef7;--m-collar:#2f7fe0;--m-knob:#ffc83d;--m-feet:#3a4a6b;--m-dial:#ffc83d;--m-bar:#2f7fe0;--m-flap:#6fd6aa}
+.machine[data-skin="berry"]{--m-body:#ff5a5f;--m-collar:#d43d4a;--m-knob:#fff4dd;--m-feet:#d43d4a;--m-dial:#ffd23f;--m-bar:#ffffff;--m-flap:#ffe08a}
+.m-knob{fill:var(--m-knob)}.m-collar{fill:var(--m-collar)}.m-body{fill:var(--m-body)}.m-feet{fill:var(--m-feet)}
+.m-knob,.m-collar,.m-body,.m-feet{stroke:var(--line);stroke-width:5}
+.m-dialc{fill:var(--m-dial)}.m-bar{fill:var(--m-bar)}.m-flap{fill:var(--m-flap)}
+.deco{display:none}
+.machine[data-skin="pink"] .deco-pink,.machine[data-skin="lab"] .deco-lab,.machine[data-skin="tech"] .deco-tech,.machine[data-skin="berry"] .deco-berry{display:inline}
+.skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.skin{position:relative;min-width:0}
+.skin input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.skin span{display:flex;align-items:center;gap:8px;padding:6px 10px;border:3px solid var(--line);border-radius:14px;background:var(--paper-2);font-weight:700;font-size:14px;min-width:0}
+.skin i{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--line);flex:none}
+.skin input:checked + span{background:var(--yellow);color:var(--ink)}
+.skin input:focus-visible + span{outline:3px solid var(--blue);outline-offset:3px}
+.toast button{margin-left:10px;font:inherit;font-weight:700;color:var(--ink);background:var(--yellow);border:2px solid #fff;border-radius:999px;padding:0 10px;cursor:pointer}
+.toast.act{pointer-events:auto}
 .pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
 .pick input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .pick .thumb{width:96px;height:54px}
@@ -216,7 +234,7 @@ h3.sec{font-family:var(--display);font-weight:400;font-size:17px;margin:0}
   <header class="top">
     <div class="brand">
       <svg viewBox="-4 -4 108 108" aria-hidden="true"><path d="M6 50a44 44 0 0 0 88 0z" fill="#fff" stroke="#26222f" stroke-width="6" stroke-linejoin="round"/><path d="M6 50a44 44 0 0 1 88 0z" fill="#ff6f91" stroke="#26222f" stroke-width="6" stroke-linejoin="round"/><rect x="4" y="44" width="92" height="12" rx="6" fill="#ff6f91" stroke="#26222f" stroke-width="6"/></svg>
-      <h1>小藍扭蛋機</h1>
+      <h1 id="appTitle">小藍扭蛋機</h1>
     </div>
     <div class="top-right">
       <div class="pill"><span>機台裡</span><b id="remain">0</b><span>顆</span></div>
@@ -226,11 +244,11 @@ h3.sec{font-family:var(--display);font-weight:400;font-size:17px;margin:0}
 
   <main class="layout">
     <section class="stage" aria-label="扭蛋機">
-      <div class="machine" id="machine">
+      <div class="machine" id="machine" data-skin="pink">
         <svg class="layer back" viewBox="0 0 360 590" aria-hidden="true">
           <ellipse cx="180" cy="574" rx="132" ry="11" fill="var(--floor)"/>
-          <rect x="62" y="546" width="54" height="20" rx="9" fill="var(--pink-d)" stroke="var(--line)" stroke-width="5"/>
-          <rect x="244" y="546" width="54" height="20" rx="9" fill="var(--pink-d)" stroke="var(--line)" stroke-width="5"/>
+          <rect x="62" y="546" width="54" height="20" rx="9" class="m-feet"/>
+          <rect x="244" y="546" width="54" height="20" rx="9" class="m-feet"/>
           <circle cx="180" cy="190" r="143" fill="var(--glass)"/>
           <circle cx="180" cy="190" r="143" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
         </svg>
@@ -238,7 +256,7 @@ h3.sec{font-family:var(--display);font-weight:400;font-size:17px;margin:0}
         <canvas id="globe" aria-label="扭蛋機裡的扭蛋，點一顆就抽那一顆" role="img"></canvas>
 
         <div class="empty" id="empty" hidden>
-          <p>扭蛋機空了</p>
+          <p id="emptyMsg">扭蛋機空了</p>
           <button class="btn primary small" id="emptyBtn" type="button">重新裝填</button>
         </div>
 
@@ -249,27 +267,61 @@ h3.sec{font-family:var(--display);font-weight:400;font-size:17px;margin:0}
           <circle cx="180" cy="190" r="140" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
           <path d="M80 124A112 112 0 0 1 148 70" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="10" stroke-linecap="round"/>
           <circle cx="94" cy="154" r="5.5" fill="#fff" fill-opacity=".85"/>
-          <rect x="146" y="28" width="68" height="22" rx="11" fill="var(--yellow)" stroke="var(--line)" stroke-width="5"/>
-          <rect x="58" y="322" width="244" height="36" rx="14" fill="var(--pink-d)" stroke="var(--line)" stroke-width="5"/>
-          <rect x="42" y="348" width="276" height="204" rx="34" fill="var(--pink)" stroke="var(--line)" stroke-width="5"/>
-          <path d="M66 382v112" stroke="#fff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round"/>
-          <ellipse cx="138" cy="376" rx="5" ry="7" fill="var(--line)"/>
-          <ellipse cx="222" cy="376" rx="5" ry="7" fill="var(--line)"/>
-          <ellipse cx="118" cy="388" rx="10" ry="6" fill="var(--blush)"/>
-          <ellipse cx="242" cy="388" rx="10" ry="6" fill="var(--blush)"/>
-          <path d="M168 383q6 8 12 0q6 8 12 0" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M82 440l4 -10 4 10 10 4 -10 4 -4 10 -4 -10 -10 -4z" fill="var(--yellow)" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M270 440l4 -10 4 10 10 4 -10 4 -4 10 -4 -10 -10 -4z" fill="var(--yellow)" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>
+          <rect class="m-knob" x="146" y="28" width="68" height="22" rx="11"/>
+          <rect class="m-collar" x="58" y="322" width="244" height="36" rx="14"/>
+          <rect class="m-body" x="42" y="348" width="276" height="204" rx="34"/>
+          <g class="deco deco-pink">
+            <path d="M66 382v112" stroke="#fff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <ellipse cx="138" cy="376" rx="5" ry="7" fill="var(--line)"/>
+            <ellipse cx="222" cy="376" rx="5" ry="7" fill="var(--line)"/>
+            <ellipse cx="118" cy="388" rx="10" ry="6" fill="#ffb5c8"/>
+            <ellipse cx="242" cy="388" rx="10" ry="6" fill="#ffb5c8"/>
+            <path d="M168 383q6 8 12 0q6 8 12 0" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M82 440l4 -10 4 10 10 4 -10 4 -4 10 -4 -10 -10 -4z" fill="#ffd23f" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M270 440l4 -10 4 10 10 4 -10 4 -4 10 -4 -10 -10 -4z" fill="#ffd23f" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>
+          </g>
+          <g class="deco deco-lab">
+            <path d="M166 372v10M150 376l5 9M194 376l-5 9" stroke="#ffc83d" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <g transform="translate(62 374)">
+              <path d="M12 0H28V16L44 46Q46 54 38 54H2Q-6 54 -4 46L12 16Z" fill="#fff" stroke="var(--line)" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M2 38H38L42 46Q43 50 38 50H2Q-3 50 -2 46Z" fill="#4fc3f7"/>
+              <circle cx="16" cy="30" r="3" fill="#4fc3f7"/>
+            </g>
+            <circle cx="272" cy="400" r="30" fill="#fff" stroke="var(--line)" stroke-width="3.5"/>
+            <g fill="none" stroke="#3d95ea" stroke-width="3"><ellipse cx="272" cy="400" rx="22" ry="8"/><ellipse cx="272" cy="400" rx="22" ry="8" transform="rotate(60 272 400)"/><ellipse cx="272" cy="400" rx="22" ry="8" transform="rotate(120 272 400)"/></g>
+            <circle cx="272" cy="400" r="4.5" fill="#ffc83d" stroke="var(--line)" stroke-width="2"/>
+            <g transform="translate(64 526)"><path d="M0 0Q34 -6 38 -38Q4 -34 0 0Z" fill="#5cc46a" stroke="var(--line)" stroke-width="3.5" stroke-linejoin="round"/><path d="M0 0L26 -26" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round"/></g>
+            <circle cx="270" cy="508" r="22" fill="#3d95ea" stroke="var(--line)" stroke-width="3.5"/>
+            <path d="M257 500q6 -9 15 -3q4 6 -2 11q-8 4 -13 -8zM277 513q9 -2 11 6q-4 9 -13 4z" fill="#7ed9a6"/>
+          </g>
+          <g class="deco deco-tech">
+            <rect x="58" y="376" width="62" height="72" rx="9" fill="#1b2a4a" stroke="var(--line)" stroke-width="4"/>
+            <g fill="none" stroke="#4fe0ff" stroke-width="2.5"><ellipse cx="89" cy="406" rx="20" ry="7"/><ellipse cx="89" cy="406" rx="20" ry="7" transform="rotate(60 89 406)"/><ellipse cx="89" cy="406" rx="20" ry="7" transform="rotate(120 89 406)"/></g>
+            <circle cx="89" cy="406" r="3.5" fill="#4fe0ff"/>
+            <g fill="#4fe0ff"><rect x="68" y="432" width="8" height="5" rx="1.5"/><rect x="79" y="432" width="8" height="5" rx="1.5"/><rect x="90" y="432" width="8" height="5" rx="1.5"/><rect x="101" y="432" width="8" height="5" rx="1.5"/></g>
+            <rect x="252" y="384" width="24" height="14" rx="4" fill="#6fd65a" stroke="var(--line)" stroke-width="3"/>
+            <rect x="252" y="404" width="24" height="14" rx="4" fill="#ffc83d" stroke="var(--line)" stroke-width="3"/>
+            <rect x="252" y="424" width="24" height="14" rx="4" fill="#2f8fe8" stroke="var(--line)" stroke-width="3"/>
+            <circle cx="278" cy="504" r="15" fill="none" stroke="#7f93ad" stroke-width="8" stroke-dasharray="6.2 6.2"/>
+            <circle cx="278" cy="504" r="11" fill="#aab9cf" stroke="var(--line)" stroke-width="3"/>
+            <circle cx="278" cy="504" r="4" fill="#e8eef7" stroke="var(--line)" stroke-width="2"/>
+            <path d="M64 496h40M64 506h40M64 516h40" stroke="#9bb0cc" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g class="deco deco-berry">
+            <path d="M58 358q15.25 26 30.5 0q15.25 26 30.5 0q15.25 26 30.5 0q15.25 26 30.5 0q15.25 26 30.5 0q15.25 26 30.5 0q15.25 26 30.5 0q15.25 26 30.5 0Z" fill="#fff" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M66 396v96" stroke="#fff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <g fill="#fff" fill-opacity=".92"><circle cx="86" cy="440" r="7"/><circle cx="100" cy="482" r="5"/><circle cx="74" cy="516" r="6"/><circle cx="110" cy="522" r="4"/><circle cx="262" cy="398" r="5"/><circle cx="292" cy="436" r="7"/><circle cx="258" cy="470" r="5"/><circle cx="288" cy="512" r="6"/><circle cx="304" cy="404" r="4"/></g>
+          </g>
           <g id="dial" role="button" tabindex="0" aria-label="轉動旋鈕，抽一顆扭蛋">
             <circle class="dial-ring" cx="180" cy="446" r="52" fill="#fff" stroke="var(--line)" stroke-width="5"/>
-            <circle cx="180" cy="446" r="40" fill="var(--yellow)" stroke="var(--line)" stroke-width="4"/>
+            <circle class="m-dialc" cx="180" cy="446" r="40" stroke="var(--line)" stroke-width="4"/>
             <g id="dialRot">
-              <rect x="140" y="434" width="80" height="24" rx="12" fill="var(--blue)" stroke="var(--line)" stroke-width="4"/>
+              <rect class="m-bar" x="140" y="434" width="80" height="24" rx="12" stroke="var(--line)" stroke-width="4"/>
               <circle cx="180" cy="446" r="11" fill="#fff" stroke="var(--line)" stroke-width="4"/>
             </g>
           </g>
           <rect x="126" y="500" width="108" height="42" rx="16" fill="#1d1a26" stroke="var(--line)" stroke-width="5"/>
-          <g id="flap"><rect x="131" y="504" width="98" height="22" rx="9" fill="var(--mint)" stroke="var(--line)" stroke-width="4"/></g>
+          <g id="flap"><rect class="m-flap" x="131" y="504" width="98" height="22" rx="9" stroke="var(--line)" stroke-width="4"/></g>
         </svg>
       </div>
 
@@ -300,6 +352,12 @@ h3.sec{font-family:var(--display);font-weight:400;font-size:17px;margin:0}
       </div>
 
       <div class="pbody" id="pane-set" role="tabpanel" aria-labelledby="tab-set" hidden>
+        <h3 class="sec">扭蛋機名稱</h3>
+        <div class="field"><input type="text" id="titleInput" maxlength="20" placeholder="小藍扭蛋機" aria-label="扭蛋機名稱"></div>
+        <hr class="sep">
+        <h3 class="sec">機台樣式</h3>
+        <div class="skins" id="skins" role="radiogroup" aria-label="機台樣式"></div>
+        <hr class="sep">
         <div class="setrow">
           <div><b>抽出的扭蛋從機台移除</b><small>關閉後，抽過的扭蛋會放回機台，可以重複抽到。</small></div>
           <label class="switch"><input type="checkbox" id="optRemove" aria-label="抽出的扭蛋從機台移除"><span></span></label>
@@ -327,6 +385,7 @@ h3.sec{font-family:var(--display);font-weight:400;font-size:17px;margin:0}
         <div class="btnrow">
           <button class="btn small" id="refill" type="button">全部放回機台</button>
           <button class="btn small" id="restore" type="button">還原成原本 52 張</button>
+          <button class="btn small" id="clearAll" type="button">清空全部獎品</button>
         </div>
       </div>
     </aside>
@@ -368,14 +427,23 @@ function $(id){ return document.getElementById(id); }
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
+/* ---------- skins ---------- */
+var SKINS = {
+  pink:{name:'粉紅糖果', a:'#ff6f91', b:'#e94e78', palette:['#ff6f91','#ffc83d','#4fc3f7','#7ed9a6','#b48cf2','#ff9a4d']},
+  lab:{name:'科學藍白', a:'#f7f1e3', b:'#3d95ea', palette:['#ffc83d','#4fc3f7','#7ed9a6','#b48cf2','#ff9a4d','#2f8fe8']},
+  tech:{name:'科技機甲', a:'#e8eef7', b:'#2f7fe0', palette:['#2f8fe8','#7ed957','#ffc83d','#4fc3f7','#ff9a4d']},
+  berry:{name:'草莓紅', a:'#ff5a5f', b:'#fff4dd', palette:['#ff7a85','#ff5a5f','#ffc2cb','#ffd23f','#ff9a4d','#b48cf2']}
+};
 /* ---------- state ---------- */
-var custom = [], remaining = {}, history = [], drawCount = 0, opts = {remove:true, sound:true};
-function prizes(){ return DEFAULTS.concat(custom); }
-function byId(id){ var a = prizes(); for (var i=0;i<a.length;i++) if (a[i].id===id) return a[i]; return null; }
+var DEFAULT_TITLE = '小藍扭蛋機';
+var custom = [], removed = [], remaining = {}, history = [], drawCount = 0, opts = {remove:true, sound:true, title:DEFAULT_TITLE, skin:'pink'};
+function prizes(){ return DEFAULTS.filter(function(p){ return removed.indexOf(p.id) < 0; }).concat(custom); }
+function byId(id){ var a = DEFAULTS.concat(custom); for (var i=0;i<a.length;i++) if (a[i].id===id) return a[i]; return null; }
 function initState(){
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) {}
   if (saved && typeof saved === 'object') {
+    removed = Array.isArray(saved.removed) ? saved.removed.filter(function(s){ return typeof s === 'string'; }) : [];
     if (Array.isArray(saved.custom)) {
       custom = saved.custom.filter(function(p){ return p && typeof p.id==='string' && typeof p.name==='string' && isFinite(p.n); })
         .map(function(p){ var im = Array.isArray(p.imgs) ? p.imgs.filter(function(s){ return typeof s === 'string' && s.indexOf('data:image/') === 0; }).slice(0,1) : []; return {id:p.id, name:String(p.name).slice(0,24), note:'', badge:'', n:Math.max(1,Math.min(99,p.n|0)), imgs:im, cheer:!!p.cheer}; });
@@ -386,12 +454,12 @@ function initState(){
     });
     history = Array.isArray(saved.history) ? saved.history.filter(function(h){ return h && typeof h.name==='string'; }).slice(0,200) : [];
     drawCount = isFinite(saved.drawCount) ? (saved.drawCount|0) : history.length;
-    if (saved.opts) { opts.remove = saved.opts.remove !== false; opts.sound = saved.opts.sound !== false; }
+    if (saved.opts) { opts.remove = saved.opts.remove !== false; opts.sound = saved.opts.sound !== false; if (typeof saved.opts.title === 'string') opts.title = saved.opts.title.slice(0, 20); if (SKINS[saved.opts.skin]) opts.skin = saved.opts.skin; }
   } else {
     prizes().forEach(function(p){ remaining[p.id] = p.n; });
   }
 }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({custom:custom, remaining:remaining, history:history, drawCount:drawCount, opts:opts})); return true; } catch(e) { return false; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({custom:custom, removed:removed, remaining:remaining, history:history, drawCount:drawCount, opts:opts})); return true; } catch(e) { return false; } }
 
 /* ---------- sound ---------- */
 var ac = null;
@@ -546,7 +614,10 @@ function updateUI(){
   $('remain').textContent = r;
   $('drawBtn').disabled = busy || r === 0;
   $('shakeBtn').disabled = busy || r === 0;
+  var none = prizes().length === 0;
   $('empty').hidden = !(r === 0 && !busy);
+  $('emptyMsg').textContent = none ? '還沒有獎品' : '扭蛋機空了';
+  $('emptyBtn').textContent = none ? '去新增獎品' : '重新裝填';
   $('dial').setAttribute('aria-disabled', (busy || r === 0) ? 'true' : 'false');
 }
 async function startDraw(target){
@@ -666,14 +737,14 @@ function thumbHTML(p){ return p.imgs && p.imgs[0] ? '<img src="' + esc(p.imgs[0]
 function renderList(){
   var all = prizes();
   $('listHead').textContent = '共 ' + all.length + ' 種，機台裡 ' + totalRemain() + ' 顆';
-  $('list').innerHTML = all.map(function(p){
+  $('list').innerHTML = !all.length ? '<li class="empty-row">沒有獎品了。到「設定」新增，或按「還原成原本 52 張」。</li>' : all.map(function(p){
     var r = remaining[p.id] || 0, isCustom = custom.indexOf(p) >= 0;
     return '<li class="row' + (r === 0 ? ' out' : '') + '"><div class="thumb">' + thumbHTML(p) + '</div>'
       + '<div class="meta"><div class="nm">' + esc(p.name) + (p.badge ? '<span class="badge">' + esc(p.badge) + '</span>' : '') + '</div>'
       + '<div class="sub">' + (p.note ? esc(p.note) + ' · ' : '') + '原本 ' + p.n + ' 張</div></div>'
       + '<div class="step"><button type="button" data-act="dec" data-id="' + esc(p.id) + '" aria-label="減少 ' + esc(p.name) + '">−</button>'
       + '<output>' + r + '</output><button type="button" data-act="inc" data-id="' + esc(p.id) + '" aria-label="增加 ' + esc(p.name) + '">+</button>'
-      + (isCustom ? '<button type="button" class="del" data-act="del" data-id="' + esc(p.id) + '" aria-label="刪除 ' + esc(p.name) + '">×</button>' : '') + '</div></li>';
+      + '<button type="button" class="del" data-act="del" data-id="' + esc(p.id) + '" aria-label="刪除 ' + esc(p.name) + '">×</button></div></li>';
   }).join('');
 }
 function renderHistory(){
@@ -703,14 +774,48 @@ $('closePanel').addEventListener('click', closePanel);
 $('scrim').addEventListener('click', closePanel);
 
 var toastTimer = 0;
-function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1900); }
+function toast(msg, label, fn){
+  var t = $('toast'); t.textContent = msg; t.classList.remove('act');
+  if (label) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    b.addEventListener('click', function(){ t.classList.remove('show', 'act'); fn(); });
+    t.appendChild(b); t.classList.add('act');
+  }
+  t.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show', 'act'); }, label ? 6000 : 1900);
+}
+function deletePrize(id){
+  var p = byId(id); if (!p) return;
+  var idx = custom.indexOf(p), wasCustom = idx >= 0, rem = remaining[id] || 0;
+  if (wasCustom) custom.splice(idx, 1); else if (removed.indexOf(id) < 0) removed.push(id);
+  delete remaining[id];
+  syncCaps(false); save(); renderPanel(); updateUI();
+  toast('已刪除「' + p.name + '」', '復原', function(){
+    if (wasCustom) custom.splice(Math.min(idx, custom.length), 0, p); else removed = removed.filter(function(x){ return x !== id; });
+    remaining[id] = rem; syncCaps(false); save(); renderPanel(); updateUI();
+  });
+}
+function applyTitle(){ var s = (opts.title || '').trim() || DEFAULT_TITLE; $('appTitle').textContent = s; document.title = s; }
+function applySkin(key){
+  if (!SKINS[key]) key = 'pink';
+  opts.skin = key; machine.setAttribute('data-skin', key); PALETTE = SKINS[key].palette;
+  caps.forEach(function(c, i){ c.color = PALETTE[i % PALETTE.length]; });
+  var r = document.querySelector('#skins input[value="' + key + '"]'); if (r) r.checked = true;
+}
+function buildSkins(){
+  $('skins').innerHTML = Object.keys(SKINS).map(function(k){
+    var s = SKINS[k];
+    return '<label class="skin"><input type="radio" name="skin" value="' + k + '"><span><i style="background:linear-gradient(135deg,' + s.a + ' 50%,' + s.b + ' 50%)"></i>' + s.name + '</span></label>';
+  }).join('');
+  $('skins').addEventListener('change', function(e){ if (e.target && e.target.name === 'skin') { applySkin(e.target.value); save(); } });
+}
 
 $('list').addEventListener('click', function(e){
   var b = e.target.closest('button[data-act]'); if (!b || busy || modalState !== 'closed') return;
   var id = b.getAttribute('data-id'), act = b.getAttribute('data-act');
   if (act === 'inc') remaining[id] = Math.min(99, (remaining[id] || 0) + 1);
   else if (act === 'dec') remaining[id] = Math.max(0, (remaining[id] || 0) - 1);
-  else if (act === 'del') { custom = custom.filter(function(p){ return p.id !== id; }); delete remaining[id]; }
+  else if (act === 'del') { deletePrize(id); return; }
   syncCaps(false); save(); renderPanel(); updateUI();
 });
 
@@ -727,13 +832,22 @@ function refill(){
   syncCaps(false); save(); renderPanel(); updateUI(); toast('扭蛋都放回機台了');
 }
 $('refill').addEventListener('click', refill);
-$('emptyBtn').addEventListener('click', refill);
+$('emptyBtn').addEventListener('click', function(){
+  if (prizes().length === 0) { selectTab('set'); if (!window.matchMedia('(min-width:940px)').matches) openPanel(); }
+  else refill();
+});
 twoStep($('restore'), function(){
   if (busy || modalState !== 'closed') return;
-  custom = []; history = []; drawCount = 0; remaining = {};
+  custom = []; removed = []; history = []; drawCount = 0; remaining = {};
   DEFAULTS.forEach(function(p){ remaining[p.id] = p.n; });
   caps.length = 0; syncCaps(false); save(); renderPanel(); updateUI(); toast('已還原成原本的清單');
 });
+twoStep($('clearAll'), function(){
+  if (busy || modalState !== 'closed') return;
+  custom = []; removed = DEFAULTS.map(function(p){ return p.id; }); remaining = {};
+  caps.length = 0; syncCaps(false); save(); renderPanel(); updateUI(); toast('獎品都清空了，到上面新增你自己的');
+});
+$('titleInput').addEventListener('input', function(){ opts.title = this.value.slice(0, 20); applyTitle(); save(); });
 twoStep($('clearHist'), function(){ history = []; drawCount = 0; save(); renderPanel(); toast('紀錄已清除'); });
 var pendingImg = '';
 function readImage(file){
@@ -821,6 +935,7 @@ document.addEventListener('keydown', function(e){
 /* ---------- boot ---------- */
 initState();
 $('optRemove').checked = opts.remove; $('optSound').checked = opts.sound;
+$('titleInput').value = opts.title; applyTitle(); buildSkins(); applySkin(opts.skin);
 syncCaps(true);
 renderPanel(); updateUI();
 if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
